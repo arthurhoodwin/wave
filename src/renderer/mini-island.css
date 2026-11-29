@@ -28,6 +28,7 @@ html:has(.mini-window),body.mini-window {
   display:flex;align-items:center;gap:8px;
   padding-inline:6px;
   border:1px solid var(--island-line);border-radius:18px;
+  opacity:0;visibility:hidden;pointer-events:none;
 }
 .island-grip {
   flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:7px;
@@ -58,14 +59,14 @@ html:has(.mini-window),body.mini-window {
 #island-shortcut:focus-visible {outline-offset:0;}
 .island-shell kbd {line-height:1.1;font-family:inherit;font-size:10px;font-weight:600;white-space:nowrap;}
 .island-shell kbd:empty {display:none;}
-.mini-window[data-expanded="true"] .island-compact {opacity:0;visibility:hidden;pointer-events:none;}
+.mini-window[data-content="compact"] .island-compact {opacity:1;visibility:visible;pointer-events:auto;}
 #island-panel {
   position:absolute;inset:0;
   overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
   background:transparent;
   opacity:0;visibility:hidden;pointer-events:none;
 }
-.mini-window[data-expanded="true"] #island-panel {opacity:1;visibility:visible;pointer-events:auto;}
+.mini-window[data-content="expanded"] #island-panel {opacity:1;visibility:visible;pointer-events:auto;}
 #island-content {padding:15px 16px 12px;}
 .mini-window #art {
   width:53px;height:53px;border-radius:13px;background:#a5f2bf15;color:var(--text-accent);
@@ -113,15 +114,9 @@ html:has(.mini-window),body.mini-window {
   .mini-window[data-motion="true"] .island-shell {
     transition:clip-path 235ms cubic-bezier(.2,0,0,1),border-radius 235ms cubic-bezier(.2,0,0,1);
   }
-  .mini-window[data-motion="true"] .island-compact {
-    transition:opacity 155ms ease-out,visibility 155ms;
-  }
-  .mini-window[data-motion="true"] #island-panel {
-    translate:0 3px;
-    transition:opacity 155ms ease-out,translate 175ms ease-out,visibility 155ms;
-  }
-  .mini-window[data-motion="true"][data-expanded="true"] #island-panel {
-    translate:0 0;
+  .mini-window[data-motion="true"][data-content="compact"] .island-compact,
+  .mini-window[data-motion="true"][data-content="expanded"] #island-panel {
+    transition:opacity 90ms ease-out;
   }
   .mini-window[data-expanded="false"] .island-signal i {
     animation:island-meter 780ms ease-in-out infinite alternate paused;
@@ -132,8 +127,10 @@ html:has(.mini-window),body.mini-window {
   @keyframes island-meter {from{scale:1 .55}to{scale:1 1.24}}
 }
 @media (prefers-reduced-motion:reduce) {
-  .mini-window[data-motion="true"] #island-panel,
-  .mini-window[data-motion="true"] .island-compact {transition:opacity 90ms ease-out,visibility 90ms!important;}
+  .mini-window[data-motion="true"][data-content="compact"] .island-compact,
+  .mini-window[data-motion="true"][data-content="expanded"] #island-panel {
+    transition:opacity 90ms ease-out!important;
+  }
 }
 @media (forced-colors:active) {
   .mini-window .island-shell,.island-compact {border-color:CanvasText;background:Canvas;}

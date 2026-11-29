@@ -1,6 +1,6 @@
 'use strict';
 
-const {observeOutsideClick}=require('./island-outside-click.cjs');
+const {observeOutsideClick,waitForShortcutRelease}=require('./island-outside-click.cjs');
 
 const DEFAULT_SHORTCUT = 'Ctrl+Shift+F9';
 const COLLAPSED_HEIGHT = 36;
@@ -62,9 +62,10 @@ function relative(area, box) {
 }
 
 class MiniIsland {
-  constructor(owner,{watchOutside=observeOutsideClick}={}) {
+  constructor(owner,{watchOutside=observeOutsideClick,waitRelease=waitForShortcutRelease}={}) {
     this.owner = owner;
     this.watchOutside=watchOutside;
+    this.waitRelease=waitRelease;
     this.expanded = false;
     this.wide = false;
     this.motionId = 0;
@@ -100,11 +101,23 @@ class MiniIsland {
     if (!driver) return false;
     if (candidate === this.registered) return true;
     try {
-      if (!driver.register(candidate,() => this.toggle().catch(() => {}))) return false;
+      if (!driver.register(candidate,() => this.onShortcut(candidate))) return false;
     } catch { return false; }
     if (this.registered) driver.unregister(this.registered);
+    this.shortcutPress?.cancel?.();
+    this.shortcutPress=null;
     this.registered = candidate;
     return true;
+  }
+
+  onShortcut(candidate) {
+    if(candidate!==this.registered||this.closed||this.shortcutPress)return;
+    const press={};
+    this.shortcutPress=press;
+    const release=()=>{if(this.shortcutPress===press)this.shortcutPress=null;};
+    press.cancel=this.waitRelease(this.owner.electron.app,candidate,release);
+    if(!press.cancel)release();
+    this.toggle().catch(()=>{});
   }
 
   display() {
@@ -117,6 +130,7 @@ class MiniIsland {
     return {
       expanded:this.expanded&&this.wide,
       visible:!!this.mini?.isVisible?.(),
+      motion:this.motionId,
       settling:this.closing?this.motionId:null,
       fold:this.fold||null,
       shortcut:this.prefs.islandShortcut,
@@ -250,9 +264,6 @@ class MiniIsland {
         this.place();
       }
       if(!mini.isVisible())mini.showInactive();
-      this.stopWatchingOutside=this.watchOutside(this.owner.electron.app,mini,()=>{
-        if(motion===this.motionId&&this.expanded)this.collapse();
-      });
       this.owner.publish();
     }catch(error){
       if(motion===this.motionId){this.hide();this.syncVisibility();}
@@ -276,7 +287,17 @@ class MiniIsland {
   }
 
   settle(motion) {
-    if(!this.closing||motion!==this.motionId||this.expanded)return;
+    if(motion!==this.motionId||this.closed)return;
+    if(this.expanded){
+      const mini=this.mini;
+      if(this.wide&&mini?.isVisible()&&!this.stopWatchingOutside){
+        this.stopWatchingOutside=this.watchOutside(this.owner.electron.app,mini,()=>{
+          if(motion===this.motionId&&this.expanded)this.collapse();
+        });
+      }
+      return;
+    }
+    if(!this.closing)return;
     clearTimeout(this.closing);
     this.closing=null;
     this.wide=false;
@@ -325,6 +346,8 @@ class MiniIsland {
   async close() {
     this.stopOutside();
     this.closed=true;
+    this.shortcutPress?.cancel?.();
+    this.shortcutPress=null;
     this.motionId++;
     clearTimeout(this.closing);
     this.owner.main?.removeListener?.('focus',this.onFocus);

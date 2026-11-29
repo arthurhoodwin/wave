@@ -50,6 +50,8 @@ internal static class IslandClick
     [DllImport("user32.dll")]
     private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int key);
+    [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr window);
@@ -88,8 +90,30 @@ internal static class IslandClick
         return CallNextHookEx(hook, code, message, data);
     }
 
+    private static int WaitForRelease(int key)
+    {
+        // Observe only the configured shortcut key while it is held. The
+        // parent closes stdin when it unregisters the shortcut or exits.
+        var stopped = new ManualResetEvent(false);
+        var parent = new Thread(() =>
+        {
+            try { Console.In.ReadLine(); }
+            finally { stopped.Set(); }
+        });
+        parent.IsBackground = true;
+        parent.Start();
+        while ((GetAsyncKeyState(key) & 0x8000) != 0 && !stopped.WaitOne(10)) {}
+        return 0;
+    }
+
     private static int Main(string[] arguments)
     {
+        int key;
+        if (arguments.Length == 2 && arguments[0] == "--wait-release" &&
+            int.TryParse(arguments[1], out key) &&
+            ((key >= 0x30 && key <= 0x39) || (key >= 0x41 && key <= 0x5a) ||
+             (key >= 0x70 && key <= 0x7b)))
+            return WaitForRelease(key);
         if (arguments.Length == 1 && arguments[0] == "--check")
         {
             var test = new Rect { Left = -300, Top = 20, Right = 40, Bottom = 220 };

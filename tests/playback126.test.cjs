@@ -90,3 +90,20 @@ test('karaoke worker can be cancelled, previewed and exported without changing t
  assert.deepEqual(await job.save(),{saved:true});
  assert((await fs.readFile(output)).equals(job.preview().bytes));assert((await fs.readFile(source)).equals(input));
 });
+
+test('holding the island shortcut triggers only one transition until the key is released',()=>{
+ const callbacks=new Map();
+ let release,toggles=0;
+ const island=new MiniIsland({prefs:{},electron:{app:{},globalShortcut:{
+  register(key,callback){callbacks.set(key,callback);return true;},
+  unregister(key){callbacks.delete(key);}
+ }}},{waitRelease(_app,_key,done){release=done;return ()=>{};}});
+ island.toggle=async()=>{toggles++;};
+ assert.equal(island.register('Ctrl+Shift+F9'),true);
+ const press=callbacks.get('Ctrl+Shift+F9');
+ press();press();press();
+ assert.equal(toggles,1);
+ release();
+ press();
+ assert.equal(toggles,2);
+});

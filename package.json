@@ -57,7 +57,7 @@
         "nsis"
       ],
       "icon": "assets/icons/wave.ico",
-      "artifactName": "Wave-Setup-1.2.7.${ext}"
+      "artifactName": "Wave-Setup-1.2.7.2.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -80,7 +80,7 @@
       "src/main/karaoke-worker.cjs",
       "build/windows/island-click.exe"
     ],
-    "buildVersion": "1.2.7.0"
+    "buildVersion": "1.2.7.2"
   },
   "license": "GPL-3.0-only",
   "repository": {
@@ -91,11 +91,11 @@
   "bugs": {
     "url": "https://github.com/arthurhoodwin/wave/issues"
   },
-  "releaseVersion": "1.2.7",
+  "releaseVersion": "1.2.7.2",
   "releaseChannel": "stable",
   "updateMode": "files",
   "otaBases": [
-    "1.2.6.3"
+    "1.2.7"
   ],
   "otaManifest": true,
   "otaHistory": [
@@ -135,6 +135,7 @@
     "1.2.6",
     "1.2.6.1",
     "1.2.6.2",
-    "1.2.6.3"
+    "1.2.6.3",
+    "1.2.7"
   ]
 }
