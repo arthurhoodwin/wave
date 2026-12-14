@@ -2,7 +2,7 @@
 
 ## Проверки релиза
 
-Windows CI запускает набор Node.js и три проверки Electron: обновления, артистов и интерфейс плеера/главной. Последний зафиксированный прогон 1.2.4 включал 467 Node-тестов и все три проверки Electron. Результаты выпусков собраны в [VALIDATION.md](VALIDATION.md).
+Windows CI запускает `npm test` и три проверки Electron для обновлений, артистов и основного интерфейса. Число тестов и результаты по выпускам собраны в [VALIDATION.md](VALIDATION.md).
 
 ## Запуск
 
@@ -34,6 +34,8 @@ node --test --test-name-pattern="signed version must equal" tests/github-updater
 | История, медиатека и подборки | `personal-library`, `home-feed`, `library-folders`, `virtual-list` |
 | Текст песни | `lyrics-vk`, `lyrics-sources`, `lyrics-timing`, `offline-lyrics` |
 | Настройки и Windows | `desktop`, `audio-settings`, `volume`, `keyboard`, `mouse-navigation`, `motion`, `stdio-guard` |
+| Островок и перемешивание | `playback126`, `volume` и `tests/electron/discovery-ui.cjs` |
+| Отметки и итоги месяца | `track-moments`, `listening-recaps` |
 | Сохранение данных | `metadata-store`, `personal-library`, `desktop` |
 | Обновление и публикация | `update-manager`, `github-updater`, `startup-health`, `versions`, `release-publishing` |
 
