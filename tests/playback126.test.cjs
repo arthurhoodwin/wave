@@ -86,6 +86,7 @@ test('karaoke worker can be cancelled, previewed and exported without changing t
  while(job.status().phase==='running'&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,15));
  assert.equal(job.status().phase,'ready');assert.equal(job.status().progress,100);
  assert(job.preview().bytes.equals(instrumental(input)));
+ assert(job.preview().original.equals(input));
  await assert.rejects(job.save(),/отдельным файлом/);target=output;
  assert.deepEqual(await job.save(),{saved:true});
  assert((await fs.readFile(output)).equals(job.preview().bytes));assert((await fs.readFile(source)).equals(input));

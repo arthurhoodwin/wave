@@ -1,0 +1,32 @@
+.friends-page:not(.friend-songs) .track-section,
+.friends-page:not(.friend-songs) .hero-bottom,
+.friend-panel .muted:empty,.friend-panel .home-grid:empty,
+.artist-news .home-grid:empty {display:none!important}
+.friend-panel{padding:20px clamp(16px,3vw,32px) 0}
+.friend-panel p,.artist-news p{margin:0 0 16px}
+.friend-tabs,.news-header,.artist-exclusion-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.friend-tabs,.news-header{margin-bottom:16px}
+.news-header,.artist-exclusion-row{justify-content:space-between}
+.news-header h2{margin:0}
+.friend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:4px 16px}
+.friend-item{display:flex;align-items:center;gap:14px;min-width:0;background:transparent;text-align:start;padding:10px;border-radius:var(--radius-sm);color:var(--text-primary);font-weight:550;overflow-wrap:anywhere}
+.friend-photo{width:48px;height:48px;display:grid;place-items:center;flex:none;position:relative;overflow:hidden;border-radius:50%;background:var(--bg-cover);color:var(--text-accent)}
+.friend-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.friend-tabs [aria-pressed=true],#artist-exclude[aria-pressed=true]{background:var(--bg-accent-soft);color:var(--text-accent)}
+#friend-more{display:block;margin:20px auto 36px}
+.artist-exclusion-row{padding:8px 0;border-bottom:1px solid var(--border-subtle);overflow-wrap:anywhere}
+.artist-exclusion-list{max-height:260px;overflow:auto;overscroll-behavior:contain;padding:4px}
+.artist-exclusion-row span{flex:1;min-width:100px}
+.artist-news .release-date{color:var(--text-secondary)}
+@media(hover:hover){.friend-item:hover{background:var(--bg-hover)}}
+.karaoke-stage{background:var(--bg-raised);padding:16px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+.karaoke-stage input[type=range]{width:100%}
+.karaoke-line{font-size:20px;line-height:1.4;white-space:pre-line;color:var(--text-accent)}
+.karaoke-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.karaoke-controls output{font-variant-numeric:tabular-nums}
+.artist-news .home-grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.artist-news .home-list-open{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;column-gap:14px;row-gap:4px}
+.artist-news .home-cover{grid-row:1/4}
+.artist-news .home-list-open :is(strong,small){margin:0}
+.artist-news .home-list-open strong{align-self:end}
+.artist-news .home-list-open .release-date{align-self:start}

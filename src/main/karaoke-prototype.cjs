@@ -24,7 +24,7 @@ class KaraokePrototype {
   if(typeof source!=='string'||!path.isAbsolute(source)||path.extname(source).toLowerCase()!=='.wav'){
    this.state={phase:'idle',progress:0};throw Error('Выберите файл WAV');
   }
-  this.bytes=null;this.source=source;
+  this.bytes=null;this.original=null;this.source=source;
   const name=path.basename(source,path.extname(source)).slice(0,180);
   this.state={phase:'running',progress:0,name};
   let worker;
@@ -42,6 +42,7 @@ class KaraokePrototype {
    if(Number.isFinite(value.progress))this.state={...this.state,progress:value.progress};
    else if(value.bytes){
     this.bytes=Buffer.from(value.bytes);
+    this.original=Buffer.from(value.original);
     this.job=null;
     this.state={phase:'ready',progress:100,name};
    }else failed(value.error||'Не удалось подготовить запись');
@@ -62,7 +63,7 @@ class KaraokePrototype {
 
  preview(){
   if(this.state.phase!=='ready'||!this.bytes)throw Error('Сначала подготовьте инструментал');
-  return {bytes:this.bytes};
+  return {bytes:this.bytes,original:this.original};
  }
 
  async save(){
@@ -81,7 +82,7 @@ class KaraokePrototype {
   return {saved:true};
  }
 
- async close(){await this.cancel();this.bytes=null;}
+ async close(){await this.cancel();this.bytes=null;this.original=null;}
 }
 
 module.exports={KaraokePrototype};

@@ -65,7 +65,7 @@ async function run(source){
   }
  }finally{await handle.close();}
  const wave=instrumental(bytes,progress=>parentPort.postMessage({progress}));
- parentPort.postMessage({bytes:wave});
+ parentPort.postMessage({bytes:wave,original:bytes});
 }
 
 if(!isMainThread)run(workerData.source).catch(error=>parentPort.postMessage({error:error.code?'Не удалось прочитать WAV':error.message}));

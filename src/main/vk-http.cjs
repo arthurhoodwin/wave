@@ -1,7 +1,7 @@
 'use strict';
 const {cover,artistRoute}=require('./navigation-meta.cjs');
 const CLIENT='6287487',VERSION='5.269';
-const METHODS=new Set(['audio.get','audio.getPlaylists','audio.getPlaylistById','audio.getById','audio.getLyrics','audio.getStreamMixAudios','audio.getStreamMixSettings','audio.addDislike','audio.removeDislike','audio.search','audio.getAudiosByArtist','catalog.getAudio','catalog.getSection','catalog.getAudioArtist','catalog.getAudioSearch','catalog.getBlockItems','users.get','audio.createPlaylist','audio.editPlaylist','audio.deletePlaylist','audio.followPlaylist','audio.followArtist','audio.unfollowArtist','audio.add','audio.delete','audio.restore']);
+const METHODS=new Set(['friends.get','audio.get','audio.getPlaylists','audio.getPlaylistById','audio.getById','audio.getLyrics','audio.getStreamMixAudios','audio.getStreamMixSettings','audio.addDislike','audio.removeDislike','audio.search','audio.getAudiosByArtist','catalog.getAudio','catalog.getSection','catalog.getAudioArtist','catalog.getAudioSearch','catalog.getBlockItems','users.get','audio.createPlaylist','audio.editPlaylist','audio.deletePlaylist','audio.followPlaylist','audio.followArtist','audio.unfollowArtist','audio.add','audio.delete','audio.restore']);
 class VkError extends Error{constructor(kind,message,{code,uncertain=false}={}){super(message);this.name='VkError';this.kind=kind;this.code=code;this.uncertain=uncertain;}}
 const keyOf=a=>Number.isSafeInteger(Number(a?.owner_id))&&Number(a.owner_id)!==0&&Number.isSafeInteger(Number(a?.id))&&Number(a.id)>0?String(a.owner_id)+'_'+a.id:null;
 const playlistKeyOf=p=>keyOf(p)||(p?.type==='generated'&&Number.isSafeInteger(Number(p.owner_id))&&Number(p.owner_id)!==0&&Number.isSafeInteger(Number(p.id))&&Number(p.id)<0?String(p.owner_id)+'_'+p.id:null);
@@ -22,7 +22,12 @@ class VkHttpClient{
  async json(url,options,write=false){
   if(this.closed||this.suspended)throw new VkError('closed','Сеанс Wave отключён');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),this.timeoutMs);this.controllers??=new Set();this.controllers.add(controller);const abort=()=>controller.abort();if(options.signal?.aborted)abort();else options.signal?.addEventListener('abort',abort,{once:true});
   try{this.stats.requests++;const response=await this.fetch(url,{...options,credentials:'include',redirect:'error',signal:controller.signal});if(!response.ok){if(response.status===401||response.status===403)throw new VkError('auth','Сеанс VK истёк. Войдите через VK.',{uncertain:write});throw new VkError('network','VK временно недоступен. Повторите позже.',{uncertain:write});}
-   const text=await response.text();if(text.length>32*1024*1024)throw new VkError('protocol','VK вернул слишком большой ответ',{uncertain:write});try{return JSON.parse(text);}catch{throw new VkError('protocol','Не удалось прочитать ответ VK',{uncertain:write});}
+   const text=await response.text();if(text.length>32*1024*1024)throw new VkError('protocol','VK вернул слишком большой ответ',{uncertain:write});try{
+    // Some artist IDs exceed Number.MAX_SAFE_INTEGER. Preserve the digits used in routes and rules.
+    if(/"id"\s*:\s*\d{16,}/.test(text))return JSON.parse(text,(key,value,context)=>
+     key==='id'&&typeof value==='number'&&!Number.isSafeInteger(value)&&/^\d+$/.test(context?.source)?context.source:value);
+    return JSON.parse(text);
+   }catch{throw new VkError('protocol','Не удалось прочитать ответ VK',{uncertain:write});}
   }catch(error){if(options.signal?.aborted)throw new VkError('cancelled','Выбран другой трек');if(error instanceof VkError){if(error.kind==='network')this.state('offline');throw error;}this.state('offline');throw new VkError('network','Нет соединения с VK. Сохранённые списки доступны.',{uncertain:write});}finally{clearTimeout(timer);options.signal?.removeEventListener('abort',abort);this.controllers.delete(controller);}
  }
  invalidate(){this.token=null;this.expires=0;}

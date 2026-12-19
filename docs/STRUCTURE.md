@@ -38,6 +38,8 @@ Wave — настольный клиент музыки VK для Windows x64. �
 | [request-scheduler.cjs](../src/main/request-scheduler.cjs) | `RequestScheduler.run / pump` ставят запросы в очередь и распределяют доступные слоты. `cancelAll` отменяет незавершённые операции. |
 | [engines.cjs](../src/main/engines.cjs) | `ElectronEngine` управляет окном VK. `CdpEngine` обслуживает отдельный исследовательский запуск. |
 | [catalog.cjs](../src/main/catalog.cjs) | Браузерный путь. `collect` читает строки, `scrollScope` прокручивает область, `findAndPlay` находит песню на странице. |
+| [social-catalog.cjs](../src/main/social-catalog.cjs) | `PersonalService.handle → SocialCatalog.request` читает страницы друзей, песен и плейлистов. `news / readNews` проверяют подписки и собирают релизы. Тесты в `social-catalog.test.cjs`. |
+| [artist-exclusions.cjs](../src/main/artist-exclusions.cjs) | `PersonalService.request → request` меняет локальный список аккаунта. `normalize` проверяет сохранённые правила. Тесты в `artist-exclusions.test.cjs`. |
 | [artist-catalog.cjs](../src/main/artist-catalog.cjs) | `readArtist` разбирает страницу исполнителя. `releaseKind` отличает виды релизов, `artistArtwork` выбирает изображение. |
 | [search-catalog.cjs](../src/main/search-catalog.cjs) | `CatalogSearch.read` получает результаты, `parsePage` и `artistEntity` разбирают страницу и карточки. |
 | [search-history.cjs](../src/main/search-history.cjs) | `historyData` проверяет сохранённые запросы, `historyRequest` обрабатывает действия с историей. |
@@ -142,6 +144,9 @@ Wave — настольный клиент музыки VK для Windows x64. �
 | [selection-model.js](../src/renderer/selection-model.js) | `create / toggle / all / ids` хранят выбор строк с учётом повторных вхождений. |
 | [likes.js](../src/renderer/likes.js) | `createLikes` координирует ожидающие лайки и обновляет экземпляры одной записи в интерфейсе. |
 | [row-actions.js](../src/renderer/row-actions.js) | `update` отражает лайк и состояние загрузки в строке трека. |
+| [social-ui.js](../src/renderer/social-ui.js) | `loadRoute → view` открывает друзей и музыку. `navigate → loadNews` заполняет главную. В Electron проверяется `report.social`. |
+| [artist-exclusions.js](../src/renderer/artist-exclusions.js) | `load / change` читают и меняют правила через личную медиатеку. `render` обновляет кнопку артиста. |
+| [artist-rules.js](../src/renderer/artist-rules.js) | Общая проверка `excludes` для `nextPlayable`, подготовки переходов и `MixSession.more`. |
 | [personal.js](../src/renderer/personal.js) | `refresh / paint` обновляют личные разделы. `downloadState` связывает статус с записью, `storageOperation` управляет обслуживанием файлов. |
 | [recaps.js](../src/renderer/recaps.js) | `archive / selectMonth / draw` открывают результаты месяца. `check` проверяет приглашение при запуске. |
 | [music-links.js](../src/renderer/music-links.js) | `open / copy` вызывают обработку музыкальных ссылок в основном процессе. |
@@ -165,7 +170,7 @@ Wave — настольный клиент музыки VK для Windows x64. �
 | [song-view.js](../src/renderer/song-view.js) | `open / update` показывают развёрнутый плеер. `lyrics / tick` синхронизируют текст, `jump` перематывает к отметке. |
 | [lyrics-timing.js](../src/renderer/lyrics-timing.js) | `parse / normalize / current` извлекают временные метки и находят строку для текущей позиции. |
 | [track-moments.js](../src/renderer/track-moments.js) | `openEditor` фиксирует секунду при нажатии, `mutate` сохраняет изменения, `render` выводит метки и действия. |
-| [karaoke.js](../src/renderer/karaoke.js) | Настройки пробной обработки стерео WAV, опрос активной задачи, остановка, прослушивание и сохранение инструментала. |
+| [karaoke.js](../src/renderer/karaoke.js) | Пробная обработка WAV. `startVersion` переключает дорожки на одной позиции, `sync` подсвечивает строку LRC. Проверка в `report.karaokePosition`. |
 | [windows-integration.js](../src/renderer/windows-integration.js) | `publish` отдаёт снимок плеера в main. `command` принимает действия трея и островка, `restore` возвращает позицию, `paintMiniButton` показывает включённый режим. |
 | [mini.html](../src/renderer/mini.html) | Отдельная разметка компактной капсулы и раскрытой панели. |
 | [mini.js](../src/renderer/mini.js) | `render / renderTransport / renderLevel` показывают трек и состояние. `action` пересылает действия плееру, `changeVolume` меняет громкость. |
@@ -204,6 +209,7 @@ Wave — настольный клиент музыки VK для Windows x64. �
 | [equalizer.css](../src/renderer/equalizer.css) | Панель эквалайзера, график и ползунки. |
 | [library-folders.css](../src/renderer/library-folders.css) | Дерево папок и зоны перетаскивания. |
 | [mix.css](../src/renderer/mix.css) | Карточка VK Микса, настройки и обратная связь. |
+| [social.css](../src/renderer/social.css) | Вкладка друзей, новости исполнителей, настройки исключений и проба караоке. |
 | [personal.css](../src/renderer/personal.css) | Личные разделы, загрузки и итоги месяца. |
 | [search.css](../src/renderer/search.css) | Поисковая выдача, история и карточки. |
 | [fonts.css](../src/renderer/fonts.css) | Подключение локальных наборов Inter из `fonts/`. Лицензия лежит в `fonts/Inter-LICENSE.txt`. |

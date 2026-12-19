@@ -31,6 +31,7 @@ node --test --test-name-pattern="signed version must equal" tests/github-updater
 | Плеер, отмена и восстановление | `native-player`, `provider-regression`, `media-player`, `crossfade`, `ui-playback` |
 | Прокси и сетевое планирование | `media-proxy`, `request-scheduler`, `download-http` |
 | Скачивание и офлайн | `download-manager`, `hls-download`, `offline-artwork`, `download-validation`, `storage-maintenance` |
+| Друзья, новинки и исключения | `social-catalog`, `artist-exclusions`, `mix`, `tests/electron/discovery-ui.cjs` |
 | История, медиатека и подборки | `personal-library`, `home-feed`, `library-folders`, `virtual-list` |
 | Текст песни | `lyrics-vk`, `lyrics-sources`, `lyrics-timing`, `offline-lyrics` |
 | Настройки и Windows | `desktop`, `audio-settings`, `volume`, `keyboard`, `mouse-navigation`, `motion`, `stdio-guard` |
